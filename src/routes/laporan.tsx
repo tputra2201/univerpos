@@ -35,6 +35,14 @@ import { defaultRange, inRange, rangeLabel, type ReportRange } from "@/lib/pos/r
 import { activeShiftOf, salesOfShift, summarize, financeOfShift } from "@/lib/pos/shift";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import type { Sale } from "@/lib/pos/types";
 
 export const Route = createFileRoute("/laporan")({
   head: () => ({
@@ -311,6 +319,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
 
 function TransactionList({ range }: { range: ReportRange }) {
   const { db } = usePos();
+  const [detail, setDetail] = useState<Sale | null>(null);
   const rows = db.sales
     .filter((s) => inRange(s.createdAt, range))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -320,7 +329,12 @@ function TransactionList({ range }: { range: ReportRange }) {
       {rows.length === 0 && <p className="p-4 text-sm text-muted-foreground">Tidak ada transaksi di periode ini.</p>}
       <div className="divide-y">
         {rows.map((s) => (
-          <div key={s.id} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
+          <button
+            key={s.id}
+            type="button"
+            onClick={() => setDetail(s)}
+            className="flex w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm hover:bg-muted/50"
+          >
             <div className="min-w-0">
               <p className="font-mono font-semibold">{s.code}</p>
               <p className="text-xs text-muted-foreground">
@@ -332,9 +346,63 @@ function TransactionList({ range }: { range: ReportRange }) {
               <p className={`tabular font-bold ${s.status !== "paid" ? "line-through text-muted-foreground" : ""}`}>{rupiah(s.total)}</p>
               {s.status !== "paid" && <p className="text-xs text-destructive">{s.status === "void" ? "Dibatalkan" : "Refund"}</p>}
             </div>
-          </div>
+          </button>
         ))}
       </div>
+
+      <Dialog open={!!detail} onOpenChange={(v) => !v && setDetail(null)}>
+        <DialogContent className="max-h-[92vh] overflow-y-auto overflow-x-hidden sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="font-mono">{detail?.code}</DialogTitle>
+            <DialogDescription>
+              {detail && `${dateTime(detail.createdAt)} · ${detail.userName}`}
+              {detail?.tableName && ` · ${detail.tableName}`}
+              {detail?.customerName && ` · ${detail.customerName}`}
+            </DialogDescription>
+          </DialogHeader>
+          {detail && (
+            <div className="space-y-3 text-sm">
+              <ul className="space-y-2">
+                {detail.items.map((i) => (
+                  <li key={i.lineId} className="flex justify-between gap-2">
+                    <span>
+                      {i.qty}× {i.name}
+                      {i.variantName && ` (${i.variantName})`}
+                      {i.note && <span className="block text-xs text-muted-foreground">{i.note}</span>}
+                    </span>
+                    <span className="tabular">{rupiah(i.qty * i.unitPrice - i.discount)}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="space-y-1 border-t pt-2">
+                <DetailLine label="Subtotal" value={rupiah(detail.subtotal)} />
+                {detail.discount > 0 && <DetailLine label="Diskon" value={"-" + rupiah(detail.discount)} />}
+                {detail.service > 0 && <DetailLine label="Layanan" value={rupiah(detail.service)} />}
+                {detail.tax > 0 && <DetailLine label="Pajak" value={rupiah(detail.tax)} />}
+                <DetailLine label="Total" value={rupiah(detail.total)} strong />
+                {detail.payments.map((p, idx) => (
+                  <DetailLine key={idx} label={p.methodName} value={rupiah(p.amount)} />
+                ))}
+                <DetailLine label="Kembalian" value={rupiah(detail.change)} />
+              </div>
+              {detail.status !== "paid" && (
+                <p className="rounded-lg bg-destructive/10 p-2 text-xs text-destructive">
+                  {detail.status === "void" ? "Dibatalkan" : "Refund"}: {detail.reason}
+                </p>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function DetailLine({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+  return (
+    <div className={`flex justify-between ${strong ? "font-bold" : ""}`}>
+      <span className={strong ? "" : "text-muted-foreground"}>{label}</span>
+      <span className="tabular">{value}</span>
     </div>
   );
 }
