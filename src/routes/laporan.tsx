@@ -21,6 +21,7 @@ import {
   DeletedReport,
 } from "@/components/pos/reports";
 import { usePos } from "@/lib/pos/store";
+import { QrisReport } from "@/components/pos/qris-report";
 import { CategorySalesReport } from "@/components/pos/category-sales-report";
 import { StockReport } from "@/components/pos/stock-report";
 import { hasPerm } from "@/lib/pos/permissions";
@@ -218,11 +219,7 @@ function LaporanPage() {
             <StatsReport range={range} />
           </TabsContent>
           <TabsContent value="qris" className="mt-4">
-            <MethodReport
-              range={range}
-              title="Pembayaran QRIS"
-              match={(m) => /qris|qr/i.test(m)}
-            />
+            <QrisReport range={range} />
           </TabsContent>
           <TabsContent value="transfer" className="mt-4">
             <div className="space-y-4">
