@@ -18,6 +18,7 @@ import { Route as ManifestDotwebmanifestRouteImport } from './routes/manifest[.]
 import { Route as MemberRouteImport } from './routes/member'
 import { Route as PengaturanRouteImport } from './routes/pengaturan'
 import { Route as ProdukRouteImport } from './routes/produk'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ShiftRouteImport } from './routes/shift'
 import { Route as StokRouteImport } from './routes/stok'
 import { Route as TransaksiRouteImport } from './routes/transaksi'
@@ -68,6 +69,11 @@ const ProdukRoute = ProdukRouteImport.update({
   path: '/produk',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShiftRoute = ShiftRouteImport.update({
   id: '/shift',
   path: '/shift',
@@ -100,6 +106,7 @@ export interface FileRoutesByFullPath {
   '/member': typeof MemberRoute
   '/pengaturan': typeof PengaturanRoute
   '/produk': typeof ProdukRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/shift': typeof ShiftRoute
   '/stok': typeof StokRoute
   '/transaksi': typeof TransaksiRoute
@@ -115,6 +122,7 @@ export interface FileRoutesByTo {
   '/member': typeof MemberRoute
   '/pengaturan': typeof PengaturanRoute
   '/produk': typeof ProdukRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/shift': typeof ShiftRoute
   '/stok': typeof StokRoute
   '/transaksi': typeof TransaksiRoute
@@ -131,6 +139,7 @@ export interface FileRoutesById {
   '/member': typeof MemberRoute
   '/pengaturan': typeof PengaturanRoute
   '/produk': typeof ProdukRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/shift': typeof ShiftRoute
   '/stok': typeof StokRoute
   '/transaksi': typeof TransaksiRoute
@@ -148,6 +157,7 @@ export interface FileRouteTypes {
     | '/member'
     | '/pengaturan'
     | '/produk'
+    | '/reset-password'
     | '/shift'
     | '/stok'
     | '/transaksi'
@@ -163,6 +173,7 @@ export interface FileRouteTypes {
     | '/member'
     | '/pengaturan'
     | '/produk'
+    | '/reset-password'
     | '/shift'
     | '/stok'
     | '/transaksi'
@@ -178,6 +189,7 @@ export interface FileRouteTypes {
     | '/member'
     | '/pengaturan'
     | '/produk'
+    | '/reset-password'
     | '/shift'
     | '/stok'
     | '/transaksi'
@@ -194,6 +206,7 @@ export interface RootRouteChildren {
   MemberRoute: typeof MemberRoute
   PengaturanRoute: typeof PengaturanRoute
   ProdukRoute: typeof ProdukRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   ShiftRoute: typeof ShiftRoute
   StokRoute: typeof StokRoute
   TransaksiRoute: typeof TransaksiRoute
@@ -265,6 +278,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProdukRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shift': {
       id: '/shift'
       path: '/shift'
@@ -306,6 +326,7 @@ const rootRouteChildren: RootRouteChildren = {
   MemberRoute: MemberRoute,
   PengaturanRoute: PengaturanRoute,
   ProdukRoute: ProdukRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   ShiftRoute: ShiftRoute,
   StokRoute: StokRoute,
   TransaksiRoute: TransaksiRoute,

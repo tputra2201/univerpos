@@ -17,6 +17,7 @@ import {
 } from "@/lib/kontrol.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
@@ -31,6 +32,13 @@ import {
 } from "@/components/ui/select";
 import { ReleasesPanel } from "@/components/pos/releases-panel";
 import { ContactPanel } from "@/components/pos/contact-panel";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/kontrol")({
   head: () => ({
@@ -387,6 +395,10 @@ function DevLogin() {
   const [name, setName] = useState("");
   const [noDev, setNoDev] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetBusy, setResetBusy] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
   const bootstrap = useServerFn(bootstrapDeveloper);
 
   useEffect(() => {
@@ -413,6 +425,25 @@ function DevLogin() {
     }
   }
 
+  async function sendResetLink() {
+    const normalizedEmail = resetEmail.trim();
+    if (!normalizedEmail) {
+      toast.error("Masukkan email akun developer.");
+      return;
+    }
+
+    setResetBusy(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setResetBusy(false);
+    if (error) {
+      toast.error("Tautan reset belum terkirim. Periksa koneksi lalu coba lagi.");
+      return;
+    }
+    setResetSent(true);
+  }
+
   return (
     <Card className="mx-auto max-w-md">
       <CardHeader>
@@ -435,11 +466,28 @@ function DevLogin() {
           <Input id="dev-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="dev-pass">Sandi {noDev && "(min. 8 karakter)"}</Label>
-          <Input
+          <div className="flex items-center justify-between gap-3">
+            <Label htmlFor="dev-pass">Sandi {noDev && "(min. 8 karakter)"}</Label>
+            {!noDev && (
+              <Button
+                type="button"
+                variant="link"
+                className="h-auto p-0 text-xs"
+                onClick={() => {
+                  setResetEmail(email);
+                  setResetSent(false);
+                  setResetOpen(true);
+                }}
+              >
+                Lupa sandi?
+              </Button>
+            )}
+          </div>
+          <PasswordInput
             id="dev-pass"
-            type="password"
+            autoComplete={noDev ? "new-password" : "current-password"}
             value={password}
+            disabled={busy}
             onChange={(e) => setPassword(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && (noDev ? register() : login())}
           />
@@ -447,6 +495,47 @@ function DevLogin() {
         <Button className="h-11 w-full" disabled={busy} onClick={noDev ? register : login}>
           {noDev ? "Buat & Masuk" : "Masuk"}
         </Button>
+        <Dialog open={resetOpen} onOpenChange={setResetOpen}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Pulihkan Sandi</DialogTitle>
+              <DialogDescription>
+                Masukkan email akun developer. Tautan untuk membuat sandi baru akan dikirim ke email tersebut.
+              </DialogDescription>
+            </DialogHeader>
+            {resetSent ? (
+              <div className="space-y-4">
+                <p className="rounded-lg bg-primary/10 p-4 text-sm">
+                  Jika email terdaftar, tautan reset sudah dikirim ke <strong>{resetEmail.trim()}</strong>. Periksa kotak masuk atau folder spam.
+                </p>
+                <Button className="w-full" onClick={() => setResetOpen(false)}>
+                  Mengerti
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <Label htmlFor="reset-email">Email developer</Label>
+                  <Input
+                    id="reset-email"
+                    type="email"
+                    autoComplete="email"
+                    value={resetEmail}
+                    disabled={resetBusy}
+                    onChange={(event) => setResetEmail(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") void sendResetLink();
+                    }}
+                  />
+                </div>
+                <Button className="h-11 w-full" disabled={resetBusy} onClick={() => void sendResetLink()}>
+                  {resetBusy && <Loader2 className="animate-spin" />}
+                  Kirim Tautan Reset
+                </Button>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </CardContent>
     </Card>
   );
@@ -866,7 +955,7 @@ function AccountsPanel({ selfId }: { selfId: string }) {
           </div>
           <div className="space-y-1">
             <Label htmlFor="ac-pass">Sandi (min. 8)</Label>
-            <Input id="ac-pass" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+            <PasswordInput id="ac-pass" autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
           </div>
           <div className="space-y-1">
             <Label>Peran</Label>
