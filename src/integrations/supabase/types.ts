@@ -21,6 +21,7 @@ export type Database = {
           notes: string
           version: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -44,6 +45,7 @@ export type Database = {
           id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           app_icon?: string
           app_name?: string
@@ -70,6 +72,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           base_kind?: string
           created_at?: string
@@ -97,6 +100,7 @@ export type Database = {
           store_id: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_id?: string | null
@@ -150,6 +154,7 @@ export type Database = {
           shift_open: boolean
           store_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_user_name?: string
@@ -203,6 +208,7 @@ export type Database = {
           source_seq: number
           store_id: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string
           collection: string
@@ -242,6 +248,7 @@ export type Database = {
           store_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           collection: string
           created_at?: string
@@ -294,6 +301,7 @@ export type Database = {
           name: string
           notes: string
         }
+        ComputedFields: never
         Insert: {
           activation_key?: string
           active?: boolean
@@ -349,6 +357,7 @@ export type Database = {
           reported_actor: string
           store_id: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string
           action_at: string
@@ -382,6 +391,7 @@ export type Database = {
           store_id: string
           target_version: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_version?: string
@@ -421,6 +431,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string
@@ -498,7 +509,7 @@ export type Database = {
         }[]
       }
       app_branding: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           app_icon: string
           app_name: string
@@ -530,13 +541,13 @@ export type Database = {
         }[]
       }
       developer_contact: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           contact_email: string
           contact_phone: string
         }[]
       }
-      developer_exists: { Args: never; Returns: boolean }
+      developer_exists: { Args: Record<PropertyKey, never>; Returns: boolean }
       device_heartbeat: {
         Args: {
           _code: string
@@ -560,7 +571,7 @@ export type Database = {
         Returns: boolean
       }
       latest_release: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           notes: string
           version: string
