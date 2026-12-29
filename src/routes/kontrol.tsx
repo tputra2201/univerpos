@@ -981,7 +981,7 @@ function AccountsPanel({ selfId }: { selfId: string }) {
         </CardHeader>
         <CardContent className="space-y-2">
           {rows.map((r) => (
-            <div key={r.id} className="flex flex-wrap items-center gap-3 rounded-lg border p-3">
+            <div key={r.id} className="grid min-w-0 gap-3 rounded-lg border p-3 sm:flex sm:items-center">
               {edit?.userId === r.user_id ? (
                 <div className="grid w-full gap-2 sm:grid-cols-2">
                   <div className="space-y-1">
@@ -1012,11 +1012,12 @@ function AccountsPanel({ selfId }: { selfId: string }) {
                 </div>
               ) : (
                 <>
-                  <div className="min-w-0 flex-1 break-words">
-                    <p className="font-semibold">{r.display_name || r.email}</p>
-                    <p className="text-xs text-muted-foreground">{r.email}</p>
+                  <div className="min-w-0 sm:flex-1">
+                    <p className="break-words font-semibold">{r.display_name || r.email}</p>
+                    <p className="break-all text-xs text-muted-foreground">{r.email}</p>
                   </div>
-                  <Badge variant={r.role === "developer" ? "default" : "secondary"}>
+                  <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+                  <Badge className="shrink-0" variant={r.role === "developer" ? "default" : "secondary"}>
                     {r.role === "developer" ? "Developer" : "Installer"}
                   </Badge>
                   <Button
@@ -1062,6 +1063,7 @@ function AccountsPanel({ selfId }: { selfId: string }) {
                       <Trash2 className="size-4" />
                     </Button>
                   )}
+                  </div>
                 </>
               )}
             </div>
