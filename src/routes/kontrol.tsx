@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/select";
 import { ReleasesPanel } from "@/components/pos/releases-panel";
 import { ContactPanel } from "@/components/pos/contact-panel";
+import { passwordResetRedirectTo } from "@/lib/auth-password";
 import {
   Dialog,
   DialogContent,
@@ -434,7 +435,7 @@ function DevLogin() {
 
     setResetBusy(true);
     const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
-      redirectTo: `${window.location.origin}/reset-password`,
+      redirectTo: passwordResetRedirectTo(window.location.origin),
     });
     setResetBusy(false);
     if (error) {
